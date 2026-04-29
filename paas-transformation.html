@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PaaS in the AI Era</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #111118;
+    --bg3: #18181f;
+    --border: rgba(255,255,255,0.07);
+    --border-active: rgba(139,92,246,0.5);
+    --text: #e8e8f0;
+    --text-muted: #6b6b80;
+    --text-dim: #3a3a4a;
+    --purple: #8b5cf6;
+    --purple-light: #a78bfa;
+    --purple-dim: rgba(139,92,246,0.12);
+    --purple-glow: rgba(139,92,246,0.25);
+    --gray-dim: rgba(255,255,255,0.06);
+    --gray-active: rgba(255,255,255,0.1);
+    --accent: #e879f9;
+    --teal: #2dd4bf;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE TEXTURE ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.4;
+  }
+
+  /* ── LAYOUT ── */
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; position: relative; z-index: 1; }
+
+  /* ── HEADER ── */
+  header {
+    padding: 64px 0 48px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--purple-light);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 24px; height: 1px;
+    background: var(--purple-light);
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    margin-bottom: 20px;
+  }
+  h1 span.purple { color: var(--purple-light); }
+  h1 span.dim { color: var(--text-muted); }
+
+  .header-sub {
+    font-size: 14px;
+    color: var(--text-muted);
+    max-width: 520px;
+    line-height: 1.8;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── NAV TABS ── */
+  .nav-tabs {
+    display: flex;
+    gap: 2px;
+    padding: 32px 0 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    padding: 8px 18px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+    position: relative;
+  }
+  .tab-btn:first-child { border-radius: 6px 0 0 6px; }
+  .tab-btn:last-child  { border-radius: 0 6px 6px 0; }
+  .tab-btn:hover { border-color: var(--border-active); color: var(--text); background: var(--purple-dim); }
+  .tab-btn.active {
+    background: var(--purple-dim);
+    border-color: var(--purple);
+    color: var(--purple-light);
+  }
+
+  /* ── MAIN CONTENT ── */
+  main { padding: 48px 0 80px; }
+
+  /* ── OVERVIEW TAB ── */
+  .layer-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .layer-row {
+    display: grid;
+    grid-template-columns: 80px 1fr 1fr;
+    gap: 2px;
+    opacity: 0;
+    transform: translateY(12px);
+    animation: rowIn 0.4s ease forwards;
+  }
+  .layer-row:nth-child(1) { animation-delay: 0.05s; }
+  .layer-row:nth-child(2) { animation-delay: 0.10s; }
+  .layer-row:nth-child(3) { animation-delay: 0.15s; }
+  .layer-row:nth-child(4) { animation-delay: 0.20s; }
+  .layer-row:nth-child(5) { animation-delay: 0.25s; }
+  .layer-row:nth-child(6) { animation-delay: 0.30s; }
+  .layer-row:nth-child(7) { animation-delay: 0.35s; }
+
+  @keyframes rowIn {
+    to { opacity: 1; transform: none; }
+  }
+
+  .layer-label {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 16px;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .layer-cell {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    padding: 16px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .layer-cell::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .layer-cell.old::after  { background: linear-gradient(135deg, rgba(255,255,255,0.02), transparent); }
+  .layer-cell.new::after  { background: linear-gradient(135deg, var(--purple-dim), transparent); }
+
+  .layer-cell:hover::after { opacity: 1; }
+  .layer-cell.old:hover  { border-color: rgba(255,255,255,0.15); }
+  .layer-cell.new:hover  { border-color: var(--purple); }
+  .layer-cell.active.old { border-color: rgba(255,255,255,0.2); background: var(--bg3); }
+  .layer-cell.active.new { border-color: var(--purple); background: var(--bg3); }
+
+  .cell-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .layer-cell.new .cell-title { color: var(--purple-light); }
+
+  .cell-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .cell-tag {
+    display: inline-block;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 3px;
+    margin-top: 8px;
+    font-family: 'DM Mono', monospace;
+  }
+  .tag-old { background: rgba(255,255,255,0.06); color: var(--text-muted); }
+  .tag-new { background: var(--purple-dim); color: var(--purple-light); border: 1px solid rgba(139,92,246,0.2); }
+
+  /* Column headers in grid */
+  .grid-header {
+    display: grid;
+    grid-template-columns: 80px 1fr 1fr;
+    gap: 2px;
+    margin-bottom: 8px;
+  }
+  .gh-label { }
+  .gh-col {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0 20px 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .gh-col.old { color: var(--text-muted); }
+  .gh-col.new { color: var(--purple-light); }
+  .gh-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .gh-col.old .gh-dot { background: var(--text-muted); }
+  .gh-col.new .gh-dot { background: var(--purple-light); box-shadow: 0 0 6px var(--purple); }
+
+  /* ── DETAIL PANEL ── */
+  .detail-panel {
+    margin-top: 4px;
+    background: var(--bg2);
+    border: 1px solid var(--border-active);
+    padding: 28px 32px;
+    animation: panelIn 0.25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .detail-panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--purple), transparent);
+  }
+  @keyframes panelIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  .detail-close {
+    position: absolute;
+    top: 16px; right: 16px;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 4px 10px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.15s;
+  }
+  .detail-close:hover { border-color: var(--purple); color: var(--purple-light); }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin-top: 16px;
+  }
+  @media (max-width: 680px) {
+    .detail-grid { grid-template-columns: 1fr; }
+  }
+
+  .detail-section h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .detail-section.old h3 { color: var(--text-muted); }
+  .detail-section.new h3 { color: var(--purple-light); }
+
+  .detail-section ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .detail-section ul li {
+    font-size: 13px;
+    color: var(--text-muted);
+    padding-left: 16px;
+    position: relative;
+    line-height: 1.5;
+  }
+  .detail-section ul li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: var(--text-dim);
+  }
+  .detail-section.new ul li { color: var(--text); }
+  .detail-section.new ul li::before { color: var(--purple); }
+
+  .detail-section .code-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 14px 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 12px;
+    border-radius: 4px;
+    line-height: 1.8;
+  }
+  .code-block .kw  { color: var(--purple-light); }
+  .code-block .str { color: var(--teal); }
+  .code-block .cmt { color: var(--text-dim); font-style: italic; }
+  .code-block .fn  { color: var(--accent); }
+
+  .detail-label {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 16px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── DEEP DIVE TABS ── */
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ── FLOW DIAGRAM ── */
+  .flow-container {
+    margin-top: 0;
+  }
+
+  .flow-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .flow-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 32px;
+    max-width: 560px;
+  }
+
+  .flow-columns {
+    display: grid;
+    grid-template-columns: 1fr 60px 1fr;
+    gap: 0;
+    align-items: start;
+  }
+
+  .flow-col h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .flow-col.old h4 { color: var(--text-muted); background: var(--bg2); border: 1px solid var(--border); border-radius: 6px 6px 0 0; }
+  .flow-col.new h4 { color: var(--purple-light); background: var(--bg2); border: 1px solid var(--purple); border-radius: 6px 6px 0 0; }
+
+  .flow-steps {
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    overflow: hidden;
+  }
+  .flow-col.new .flow-steps { border-color: var(--purple); border-top: none; }
+
+  .flow-step {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: var(--bg2);
+    cursor: default;
+    transition: background 0.15s;
+  }
+  .flow-step:last-child { border-bottom: none; }
+  .flow-step:hover { background: var(--bg3); }
+  .flow-col.new .flow-step { border-color: rgba(139,92,246,0.12); }
+
+  .step-num {
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.1em;
+    padding: 2px 6px;
+    border-radius: 3px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .flow-col.old .step-num { background: var(--gray-dim); color: var(--text-dim); }
+  .flow-col.new .step-num { background: var(--purple-dim); color: var(--purple-light); }
+
+  .step-body {}
+  .step-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 3px;
+  }
+  .step-detail {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .flow-vs {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-top: 60px;
+  }
+  .vs-badge {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--bg);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── PRINCIPLES SECTION ── */
+  .principles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 2px;
+    margin-top: 32px;
+  }
+
+  .principle-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    padding: 24px;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+    cursor: default;
+  }
+  .principle-card:hover {
+    border-color: var(--purple);
+    background: var(--bg3);
+  }
+  .principle-card::before {
+    content: attr(data-num);
+    position: absolute;
+    top: -10px; right: 16px;
+    font-family: 'Syne', sans-serif;
+    font-size: 72px;
+    font-weight: 800;
+    color: var(--text-dim);
+    line-height: 1;
+    pointer-events: none;
+    opacity: 0.3;
+  }
+
+  .principle-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--purple-light);
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .principle-body {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    position: relative;
+  }
+
+  /* ── SECTION HEADINGS ── */
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-head h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .section-head span {
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  /* ── COMPARISON TABLE ── */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    font-family: 'DM Mono', monospace;
+  }
+  .compare-table thead th {
+    text-align: left;
+    padding: 10px 16px;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+    font-weight: 400;
+  }
+  .compare-table thead th:first-child { color: var(--text-dim); }
+  .compare-table thead th:nth-child(2) { color: var(--text-muted); }
+  .compare-table thead th:nth-child(3) { color: var(--purple-light); }
+
+  .compare-table tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+    cursor: default;
+  }
+  .compare-table tbody tr:last-child { border-bottom: none; }
+  .compare-table tbody tr:hover { background: var(--bg2); }
+
+  .compare-table td {
+    padding: 14px 16px;
+    vertical-align: top;
+    line-height: 1.5;
+  }
+  .compare-table td:first-child {
+    color: var(--text-dim);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    width: 130px;
+    padding-top: 16px;
+  }
+  .compare-table td:nth-child(2) { color: var(--text-muted); }
+  .compare-table td:nth-child(3) { color: var(--text); }
+
+  .pill {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 100px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.05em;
+  }
+  .pill-purple { background: var(--purple-dim); color: var(--purple-light); border: 1px solid rgba(139,92,246,0.2); }
+  .pill-gray   { background: var(--gray-dim); color: var(--text-muted); }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  footer span {
+    font-size: 12px;
+    color: var(--text-dim);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── ANIMATIONS ── */
+  .fade-in {
+    opacity: 0;
+    animation: fadeIn 0.5s ease forwards;
+  }
+  @keyframes fadeIn {
+    to { opacity: 1; }
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--purple); }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header>
+    <div class="eyebrow">Platform Engineering</div>
+    <h1>
+      PaaS is<br>
+      <span class="purple">reshaping</span><br>
+      <span class="dim">for agents</span>
+    </h1>
+    <p class="header-sub">
+      The shift from developer-centric to AI agent-centric platforms redefines every layer of the stack — runtime, orchestration, security, and observability.
+    </p>
+
+    <div class="nav-tabs">
+      <button class="tab-btn active" onclick="switchTab('overview')">Overview</button>
+      <button class="tab-btn" onclick="switchTab('flow')">Authoring workflow</button>
+      <button class="tab-btn" onclick="switchTab('compare')">Full comparison</button>
+      <button class="tab-btn" onclick="switchTab('principles')">Design principles</button>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- TAB: OVERVIEW -->
+    <div id="tab-overview" class="tab-content active fade-in">
+      <div class="grid-header">
+        <div></div>
+        <div class="gh-col old"><div class="gh-dot"></div> Traditional PaaS</div>
+        <div class="gh-col new"><div class="gh-dot"></div> PaaS in the AI Era</div>
+      </div>
+
+      <div class="layer-grid" id="layerGrid"></div>
+      <div id="detailPanel"></div>
+    </div>
+
+    <!-- TAB: FLOW -->
+    <div id="tab-flow" class="tab-content">
+      <div class="flow-container fade-in">
+        <div class="section-head">
+          <h2>Authoring Workflow</h2>
+          <span>how code gets written and deployed</span>
+        </div>
+
+        <div class="flow-columns">
+          <div class="flow-col old">
+            <h4>Developer-driven</h4>
+            <div class="flow-steps">
+              <div class="flow-step"><span class="step-num">01</span><div class="step-body"><div class="step-name">Write</div><div class="step-detail">Developer codes locally in IDE. Linting, type-checking, unit tests run on save.</div></div></div>
+              <div class="flow-step"><span class="step-num">02</span><div class="step-body"><div class="step-name">Commit</div><div class="step-detail">git push triggers the CI/CD pipeline. Code review by a human teammate.</div></div></div>
+              <div class="flow-step"><span class="step-num">03</span><div class="step-body"><div class="step-name">Build</div><div class="step-detail">Platform compiles, resolves deps, runs test suite, produces artifact (image, JAR).</div></div></div>
+              <div class="flow-step"><span class="step-num">04</span><div class="step-body"><div class="step-name">Deploy</div><div class="step-detail">Artifact pushed to runtime. Dyno / cell / instance provisioned and started.</div></div></div>
+              <div class="flow-step"><span class="step-num">05</span><div class="step-body"><div class="step-name">Configure</div><div class="step-detail">Env vars, scaling rules, service bindings set via dashboard or CLI.</div></div></div>
+              <div class="flow-step"><span class="step-num">06</span><div class="step-body"><div class="step-name">Monitor</div><div class="step-detail">Developer watches logs and metrics dashboards. Manually responds to alerts.</div></div></div>
+            </div>
+          </div>
+
+          <div class="flow-vs"><div class="vs-badge">vs</div></div>
+
+          <div class="flow-col new">
+            <h4>Agent-driven</h4>
+            <div class="flow-steps">
+              <div class="flow-step"><span class="step-num">01</span><div class="step-body"><div class="step-name">Goal prompt</div><div class="step-detail">Human (or upstream agent) describes intent: "Add rate-limiting to the auth service."</div></div></div>
+              <div class="flow-step"><span class="step-num">02</span><div class="step-body"><div class="step-name">Plan</div><div class="step-detail">Agent reads codebase via MCP tools, reasons about changes, produces a diff plan.</div></div></div>
+              <div class="flow-step"><span class="step-num">03</span><div class="step-body"><div class="step-name">Generate</div><div class="step-detail">Agent writes code, tests, and docs. Calls linting/test tools to verify output.</div></div></div>
+              <div class="flow-step"><span class="step-num">04</span><div class="step-body"><div class="step-name">Self-verify</div><div class="step-detail">Agent runs tests, reads failure traces, patches bugs. Loops until green.</div></div></div>
+              <div class="flow-step"><span class="step-num">05</span><div class="step-body"><div class="step-name">Stage & review</div><div class="step-detail">Platform surfaces diff + test report to human supervisor for approval or auto-merge.</div></div></div>
+              <div class="flow-step"><span class="step-num">06</span><div class="step-body"><div class="step-name">Deploy + eval</div><div class="step-detail">Agent monitors rollout, queries observability tools, rolls back if eval degrades.</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: COMPARE -->
+    <div id="tab-compare" class="tab-content">
+      <div class="section-head">
+        <h2>Full Comparison</h2>
+        <span>layer by layer</span>
+      </div>
+      <table class="compare-table fade-in">
+        <thead>
+          <tr>
+            <th>Layer</th>
+            <th>Traditional PaaS</th>
+            <th>AI-era PaaS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Interface</td><td>Developer portal, CLI — push code, manage deployments manually</td><td>Agent-first API surface. Goals in, actions out via MCP / structured tool calls</td></tr>
+          <tr><td>Authoring</td><td>Human writes code in IDE → CI/CD → deploy on cadence (hours/days)</td><td>Agent generates, tests, and deploys code autonomously — seconds to minutes</td></tr>
+          <tr><td>Runtime</td><td>Stateless containers or serverless functions. HTTP request-response</td><td>Long-running agent processes with persistent state, checkpointing, and tool execution</td></tr>
+          <tr><td>Orchestration</td><td>Scheduler routes traffic, autoscales replicas of the same service</td><td>Multi-agent orchestrator: spawn sub-agents, delegate tasks, merge results</td></tr>
+          <tr><td>Data</td><td>Managed SQL, object store, cache. Schema defined by human at design time</td><td>Context + memory layer: vector store, episodic memory, structured knowledge graph, RAG</td></tr>
+          <tr><td>Security</td><td>IAM roles, secrets manager, network ACLs. Human authorises elevated actions</td><td>Agent identity + scoped tool permissions. Guardrails, sandboxing, audit trails per action</td></tr>
+          <tr><td>Observability</td><td>Logs, metrics, distributed traces. Humans interpret dashboards</td><td>LLM span traces, goal-completion evals, drift detection. Agent self-diagnoses anomalies</td></tr>
+          <tr><td>Primary user</td><td><span class="pill pill-gray">Developer</span></td><td><span class="pill pill-purple">AI agent + human supervisor</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- TAB: PRINCIPLES -->
+    <div id="tab-principles" class="tab-content">
+      <div class="section-head">
+        <h2>Design Principles</h2>
+        <span>what platform teams must internalize</span>
+      </div>
+      <div class="principles-grid fade-in" id="principlesGrid"></div>
+    </div>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <span>PaaS transformation · AI era · 2025–</span>
+    <span>click any layer to expand</span>
+  </footer>
+
+</div>
+
+<script>
+const layers = [
+  {
+    id: 'interface',
+    label: 'Interface',
+    old: { title: 'Developer portal / CLI', sub: 'Push code, manage deployments' },
+    new: { title: 'Agent-first interface', sub: 'Goals in, actions out via MCP/API' },
+    detail: {
+      oldPoints: [
+        'Web dashboards for app config and scaling knobs',
+        'CLI commands: heroku push, cf push, eb deploy',
+        'Human interprets error pages and decides next action',
+        'Designed for readability — humans must understand it'
+      ],
+      newPoints: [
+        'Structured API surface: every action is a typed tool call',
+        'MCP server exposes platform as discoverable capability graph',
+        'Agent queries, invokes, and interprets results programmatically',
+        'Human-readable docs become machine-readable schemas'
+      ],
+      oldCode: `<span class="cmt"># Developer invoking the platform</span>
+$ <span class="kw">heroku</span> <span class="str">logs</span> --tail
+$ <span class="kw">heroku</span> <span class="str">config:set</span> API_KEY=<span class="str">abc123</span>
+$ <span class="kw">heroku</span> <span class="str">ps:scale</span> web=3`,
+      newCode: `<span class="cmt">// Agent invoking the platform</span>
+<span class="kw">await</span> platform.<span class="fn">setConfig</span>({
+  key: <span class="str">"API_KEY"</span>, value: secret
+});
+<span class="kw">await</span> platform.<span class="fn">scale</span>({ web: 3 });`
+    }
+  },
+  {
+    id: 'authoring',
+    label: 'Authoring',
+    old: { title: 'Human writes code', sub: 'IDE → CI/CD → deploy' },
+    new: { title: 'Agent generates code', sub: 'Prompt → plan → deploy autonomously' },
+    detail: {
+      oldPoints: [
+        'Developer is the sole intellectual author of business logic',
+        'Cadence measured in hours or days per feature',
+        'Human interprets test failures and patches bugs',
+        'Architectural decisions reviewed in pull requests'
+      ],
+      newPoints: [
+        'Agent reads context (codebase, docs, past failures) before writing',
+        'Generates code, tests, and documentation in one pass',
+        'Self-debugging: loops on test failures until green',
+        'Human supervisor approves diffs — intellectual oversight shifts up'
+      ],
+      oldCode: `<span class="cmt"># Traditional: human writes every line</span>
+<span class="kw">def</span> <span class="fn">rate_limit</span>(user_id, limit=<span class="str">100</span>):
+  count = redis.<span class="fn">incr</span>(user_id)
+  <span class="kw">if</span> count > limit:
+    <span class="kw">raise</span> RateLimitError`,
+      newCode: `<span class="cmt">// Agent receives goal, generates solution</span>
+<span class="kw">const</span> result = <span class="kw">await</span> agent.<span class="fn">task</span>({
+  goal: <span class="str">"add rate limiting to auth"</span>,
+  context: codebase,
+  tools: [read, write, test]
+});`
+    }
+  },
+  {
+    id: 'runtime',
+    label: 'Runtime',
+    old: { title: 'Container / serverless', sub: 'Stateless compute, HTTP endpoints' },
+    new: { title: 'Long-running agent runtime', sub: 'Persistent state, tool calls, memory' },
+    detail: {
+      oldPoints: [
+        'Stateless: each request starts from zero, no cross-request memory',
+        'Scale by spawning identical replicas — horizontal pod autoscaling',
+        'Lifecycle: receive request → process → respond → die',
+        'Cold starts are a pain point; warm pools mitigate them'
+      ],
+      newPoints: [
+        'Stateful: agent maintains working memory and task context across steps',
+        'Checkpointing: pause mid-task, resume later without losing progress',
+        'Tool execution: runtime brokers calls to external APIs, filesystems, DBs',
+        'Timeout model shifts from milliseconds to minutes or hours'
+      ],
+      oldCode: `<span class="cmt"># Stateless handler — no memory between calls</span>
+<span class="kw">def</span> <span class="fn">handler</span>(event, ctx):
+  data = <span class="fn">fetch</span>(event[<span class="str">"url"</span>])
+  <span class="kw">return</span> { <span class="str">"body"</span>: <span class="fn">process</span>(data) }`,
+      newCode: `<span class="cmt">// Agent runtime with persistent state</span>
+<span class="kw">class</span> <span class="fn">AgentRuntime</span> {
+  memory: WorkingMemory
+  tools: ToolRegistry
+  <span class="kw">async</span> <span class="fn">step</span>(goal) → checkpoint
+}`
+    }
+  },
+  {
+    id: 'orchestration',
+    label: 'Orchestration',
+    old: { title: 'Scheduler / load balancer', sub: 'Route traffic, scale replicas' },
+    new: { title: 'Multi-agent orchestration', sub: 'Spawn, delegate, coordinate agents' },
+    detail: {
+      oldPoints: [
+        'Kubernetes scheduler bins identical pods onto nodes',
+        'Load balancer distributes requests across replicas',
+        'Autoscaler reacts to CPU/memory/request rate metrics',
+        'All pods run the same code — homogeneous fleet'
+      ],
+      newPoints: [
+        'Orchestrator spawns heterogeneous agents with different capabilities',
+        'Task decomposition: break goal into subtasks, assign to specialists',
+        'Result merging: collect sub-agent outputs, synthesise final answer',
+        'Dynamic topology — agents negotiate and hand off mid-task'
+      ],
+      oldCode: `<span class="cmt"># K8s scales replicas of the same pod</span>
+<span class="kw">spec</span>:
+  replicas: <span class="str">3</span>
+  selector:
+    matchLabels:
+      app: <span class="str">api-server</span>`,
+      newCode: `<span class="cmt">// Orchestrator spawns specialist agents</span>
+<span class="kw">const</span> plan = <span class="kw">await</span> planner.<span class="fn">decompose</span>(goal);
+<span class="kw">const</span> agents = plan.<span class="fn">map</span>(task =>
+  <span class="fn">spawn</span>(task.specialist, task));`
+    }
+  },
+  {
+    id: 'data',
+    label: 'Data',
+    old: { title: 'Managed DB / object store', sub: 'SQL, blob, cache' },
+    new: { title: 'Context + memory layer', sub: 'Vector store, episodic memory, RAG' },
+    detail: {
+      oldPoints: [
+        'Managed Postgres, Redis, S3 — structured schema designed up front',
+        'Applications query with SQL or object keys',
+        'Data is inert — app code decides what to retrieve',
+        'Scaling is vertical (bigger instance) or horizontal (read replicas)'
+      ],
+      newPoints: [
+        'Vector store: semantic search over embeddings (Pinecone, pgvector)',
+        'Episodic memory: agent recalls past task outcomes and decisions',
+        'Knowledge graph: entity relationships for structured reasoning',
+        'RAG pipeline: relevant context injected into agent prompt at runtime'
+      ],
+      oldCode: `<span class="cmt">-- Developer defines schema at design time</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> users
+<span class="kw">WHERE</span> email = <span class="str">'user@co.com'</span>
+<span class="kw">LIMIT</span> 1;`,
+      newCode: `<span class="cmt">// Agent queries semantic memory</span>
+<span class="kw">const</span> ctx = <span class="kw">await</span> memory.<span class="fn">recall</span>({
+  query: <span class="str">"past auth refactors"</span>,
+  topK: 5, threshold: 0.8
+});`
+    }
+  },
+  {
+    id: 'security',
+    label: 'Security',
+    old: { title: 'IAM / secrets / network ACLs', sub: 'Human-in-the-loop authorization' },
+    new: { title: 'Agent identity + guardrails', sub: 'Scoped tools, audit trails, sandboxing' },
+    detail: {
+      oldPoints: [
+        'IAM roles grant static permissions to services',
+        'Secrets manager injects credentials at deploy time',
+        'Network policies restrict east-west traffic between pods',
+        'Humans authorize elevated actions (prod deploys, PII access)'
+      ],
+      newPoints: [
+        'Agent identity: cryptographic ID + capability certificate per agent',
+        'Scoped tool permissions: agent X may call tool Y with params Z',
+        'Immutable audit trail: every tool call logged with intent and outcome',
+        'Sandboxing: code execution in isolated ephemeral environments'
+      ],
+      oldCode: `<span class="cmt"># Static IAM policy for a service</span>
+<span class="str">Effect</span>: Allow
+<span class="str">Action</span>: [<span class="str">"s3:GetObject"</span>]
+<span class="str">Resource</span>: <span class="str">"arn:aws:s3:::my-bucket/*"</span>`,
+      newCode: `<span class="cmt">// Scoped capability for an agent</span>
+<span class="fn">grantTool</span>(agentId, {
+  tool: <span class="str">"file:write"</span>,
+  scope: <span class="str">"/workspace/**"</span>,
+  ttl: <span class="str">"30m"</span>, audit: <span class="kw">true</span>
+});`
+    }
+  },
+  {
+    id: 'observability',
+    label: 'Observability',
+    old: { title: 'Logs / metrics / traces', sub: 'App performance, error rates' },
+    new: { title: 'Agent trace + evals', sub: 'LLM spans, goal completion, drift' },
+    detail: {
+      oldPoints: [
+        'Structured logs, Prometheus metrics, Jaeger/Zipkin traces',
+        'Dashboards: latency p99, error rate, throughput',
+        'Humans interpret dashboards and page on-call when thresholds breach',
+        'RCA: find the function call that threw the exception'
+      ],
+      newPoints: [
+        'LLM spans: every prompt, completion, and tool call captured in trace',
+        'Goal completion rate: did the agent actually achieve the stated intent?',
+        'Drift detection: is the agent deviating from expected behaviour patterns?',
+        'Agent self-diagnosis: reads its own trace to explain failures'
+      ],
+      oldCode: `<span class="cmt"># Traditional: log a function call</span>
+logger.<span class="fn">info</span>(<span class="str">"payment.process"</span>, extra={
+  <span class="str">"user"</span>: uid, <span class="str">"amount"</span>: amt,
+  <span class="str">"duration_ms"</span>: elapsed
+})`,
+      newCode: `<span class="cmt">// Agent span with intent + outcome</span>
+span.<span class="fn">record</span>({
+  goal: <span class="str">"refund order 123"</span>,
+  tools_called: [<span class="str">"db.read"</span>, <span class="str">"api.post"</span>],
+  eval_score: <span class="str">0.92</span>
+});`
+    }
+  }
+];
+
+const principles = [
+  { num: '01', title: 'Platform as capability, not infrastructure', body: 'Stop selling compute. Expose well-defined, discoverable tools that agents can compose. The unit shifts from "a server" to "an action with a schema."' },
+  { num: '02', title: 'State is a first-class citizen', body: 'Agents aren\'t stateless. Platforms must persist working memory, checkpoint mid-task execution, and resume reliably — not just serve HTTP requests.' },
+  { num: '03', title: 'Identity and intent over credentials', body: 'Every agent action carries its goal and scope. Authorization is not just "can this token call this endpoint" but "should this agent take this action toward this goal."' },
+  { num: '04', title: 'Observability must capture intent', body: 'Latency and error rates are necessary but insufficient. Platforms must record what the agent was trying to do, what it did, and whether it worked.' },
+  { num: '05', title: 'Human oversight is a platform feature', body: 'Approval gates, rollback triggers, and escalation paths are first-class platform primitives — not afterthoughts bolted onto a CI/CD pipeline.' },
+  { num: '06', title: 'Evals are the new unit tests', body: 'Goal completion rate, output quality, and behavioural consistency replace code coverage as the signal that the system is working.' }
+];
+
+// Render layer grid
+let activeLayer = null;
+const grid = document.getElementById('layerGrid');
+const detailPanel = document.getElementById('detailPanel');
+
+layers.forEach((layer, i) => {
+  const row = document.createElement('div');
+  row.className = 'layer-row';
+  row.innerHTML = `
+    <div class="layer-label">${layer.label}</div>
+    <div class="layer-cell old" data-id="${layer.id}" data-side="old">
+      <div class="cell-title">${layer.old.title}</div>
+      <div class="cell-sub">${layer.old.sub}</div>
+      <span class="cell-tag tag-old">traditional</span>
+    </div>
+    <div class="layer-cell new" data-id="${layer.id}" data-side="new">
+      <div class="cell-title">${layer.new.title}</div>
+      <div class="cell-sub">${layer.new.sub}</div>
+      <span class="cell-tag tag-new">AI era</span>
+    </div>`;
+  grid.appendChild(row);
+});
+
+grid.addEventListener('click', e => {
+  const cell = e.target.closest('.layer-cell');
+  if (!cell) return;
+  const id = cell.dataset.id;
+  const layer = layers.find(l => l.id === id);
+
+  // Toggle off
+  if (activeLayer === id) {
+    activeLayer = null;
+    document.querySelectorAll('.layer-cell').forEach(c => c.classList.remove('active'));
+    detailPanel.innerHTML = '';
+    return;
+  }
+
+  activeLayer = id;
+  document.querySelectorAll('.layer-cell').forEach(c => {
+    c.classList.remove('active');
+    if (c.dataset.id === id) c.classList.add('active');
+  });
+
+  detailPanel.innerHTML = `
+    <div class="detail-panel">
+      <button class="detail-close" onclick="closeDetail()">close ✕</button>
+      <div class="detail-label">${layer.label} layer</div>
+      <div class="detail-grid">
+        <div class="detail-section old">
+          <h3>Traditional PaaS</h3>
+          <ul>${layer.detail.oldPoints.map(p => `<li>${p}</li>`).join('')}</ul>
+          <div class="code-block">${layer.detail.oldCode}</div>
+        </div>
+        <div class="detail-section new">
+          <h3>AI-era PaaS</h3>
+          <ul>${layer.detail.newPoints.map(p => `<li>${p}</li>`).join('')}</ul>
+          <div class="code-block">${layer.detail.newCode}</div>
+        </div>
+      </div>
+    </div>`;
+
+  // Scroll panel into view
+  setTimeout(() => detailPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+});
+
+function closeDetail() {
+  activeLayer = null;
+  document.querySelectorAll('.layer-cell').forEach(c => c.classList.remove('active'));
+  detailPanel.innerHTML = '';
+}
+
+// Render principles
+const pg = document.getElementById('principlesGrid');
+principles.forEach(p => {
+  const card = document.createElement('div');
+  card.className = 'principle-card';
+  card.setAttribute('data-num', p.num);
+  card.innerHTML = `<div class="principle-title">${p.title}</div><div class="principle-body">${p.body}</div>`;
+  pg.appendChild(card);
+});
+
+// Tab switching
+function switchTab(id) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>
